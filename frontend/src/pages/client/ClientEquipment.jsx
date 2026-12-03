@@ -6,7 +6,7 @@ import Pagination from '../../components/ui/Pagination.jsx'
 import EquipmentCard from '../../components/EquipementCard.jsx'
 import { useEquipment } from '../../hooks/useEquipment.js'
 import { useStores } from '../../hooks/useStores.js'
-import { idOf, isAvailable, storeIdOf } from '../../utils/helpers.js'
+import { idOf, isAvailable, matchesSearch, storeIdOf } from '../../utils/helpers.js'
 
 const PAGE_SIZE = 9
 
@@ -19,9 +19,8 @@ export default function ClientEquipment() {
   const [page, setPage] = useState(1)
 
   const filtered = useMemo(() => {
-    const q = search.trim().toLowerCase()
     return (equipment.data?.items ?? []).filter((e) =>
-      (!q || e.nom?.toLowerCase().includes(q)) &&
+      matchesSearch(`${e.nom ?? ''} ${e.reference ?? ''} ${e.description ?? ''} ${e.magasin?.nom ?? ''}`, search) &&
       (!storeFilter || String(storeIdOf(e)) === storeFilter) &&
       (!onlyAvailable || isAvailable(e)))
   }, [equipment.data, search, storeFilter, onlyAvailable])

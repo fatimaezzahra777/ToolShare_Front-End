@@ -1,4 +1,5 @@
 import axios from 'axios'
+import { handleApiError } from './responseHandlers.js'
 
 const TOKEN_KEY = 'toolshare_token'
 
@@ -15,16 +16,7 @@ api.interceptors.request.use((config) => {
 
 api.interceptors.response.use(
   (response) => response,
-  (error) => {
-    const status = error.response?.status
-    const isLogin = error.config?.url?.includes('/auth/login')
-
-    if (status === 401 && !isLogin) {
-      sessionStorage.removeItem(TOKEN_KEY)
-      window.dispatchEvent(new Event('auth:unauthorized'))
-    }
-    return Promise.reject(error)
-  },
+  handleApiError,
 )
 
 export default api

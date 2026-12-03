@@ -8,7 +8,12 @@ function toQuery(filter) {
 
 const findById = (id) => Materiel.findById(id);
 const findPage = (filter, { skip, limit }) =>
-  Materiel.find(toQuery(filter)).collation({ locale: 'fr', strength: 2 }).sort({ nom: 1, _id: 1 }).skip(skip).limit(limit);
+  Materiel.find(toQuery(filter))
+    .collation({ locale: 'fr', strength: 2 })
+    .sort({ nom: 1, _id: 1 })
+    .skip(skip)
+    .limit(limit)
+    .populate('magasin', 'nom localisation');
 const count = (filter) => Materiel.countDocuments(toQuery(filter));
 const updateById = (id, data, session = null) =>
   Materiel.findByIdAndUpdate(id, { $set: data }, { returnDocument: 'after', runValidators: true, session });

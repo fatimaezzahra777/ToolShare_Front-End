@@ -25,13 +25,18 @@ export default function AdminDashboard() {
   const failed = queries.find((q) => q.isError)
   if (failed) return <ErrorMessage message="Impossible de charger les données." />
 
+  const managerCount = users.data.filter((user) => user.role === 'GESTIONNAIRE').length
+  const clientCount = users.data.filter((user) => user.role === 'UTILISATEUR').length
+  const activeStoreCount = stores.data.filter((store) => store.actif).length
+
   return (
     <>
       <h1>Tableau de bord</h1>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 20, marginTop: 20 }}>
-        <Card><p>Magasins</p><h2>{stores.data.length}</h2></Card>
+        <Card><p>Magasins actifs / total</p><h2>{activeStoreCount} / {stores.data.length}</h2></Card>
         <Card><p>Matériels</p><h2>{equipment.data.total}</h2></Card>
-        <Card><p>Utilisateurs</p><h2>{users.data.length}</h2></Card>
+        <Card><p>Utilisateurs / clients</p><h2>{users.data.length} / {clientCount}</h2></Card>
+        <Card><p>Managers</p><h2>{managerCount}</h2></Card>
         <Card><p>Réservations</p><h2>{reservations.data.total}</h2></Card>
       </div>
       <h2 style={{ marginTop: 32 }}>Réservations par statut</h2>

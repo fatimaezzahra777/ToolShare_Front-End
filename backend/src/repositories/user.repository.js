@@ -14,7 +14,7 @@ function findByEmailWithPassword(email) {
 }
 
 function findAll(filter = {}) {
-  return User.find(filter).sort({ createdAt: -1 });
+  return User.find(filter).sort({ createdAt: -1 }).populate('magasin', 'nom');
 }
 
 function updateById(id, data) {

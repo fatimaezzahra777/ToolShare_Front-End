@@ -4,13 +4,16 @@ import ErrorMessage from '../../components/ui/ErrorMessage.jsx'
 import Loader from '../../components/ui/Loader.jsx'
 import Table from '../../components/ui/Table.jsx'
 import { useReservations } from '../../hooks/useReservations.js'
+import { matchesSearch } from '../../utils/helpers.js'
 import { statusLabels, statusTypes } from '../../utils/status.js'
 
 
 const columns = [
   { label: 'Matériel', render: (r) => r.materiel?.nom ?? '—' },
   { label: 'Client', render: (r) => r.utilisateur?.nom ?? '—' },
+  { label: 'Magasin', render: (r) => r.magasin?.nom ?? '—' },
   { label: 'Début', render: (r) => (r.dateDebut ? new Date(r.dateDebut).toLocaleString('fr-FR') : '—') },
+  { label: 'Fin prévue', render: (r) => (r.dateFin ? new Date(r.dateFin).toLocaleString('fr-FR') : '—') },
   { label: 'Statut', render: (r) => <Badge type={statusTypes[r.statut]}>{statusLabels[r.statut] ?? r.statut}</Badge> },
 ]
 
@@ -20,10 +23,9 @@ export default function AdminReservations() {
   const [search, setSearch] = useState('')
 
   const rows = useMemo(() => {
-    const q = search.trim().toLowerCase()
     return (data?.items ?? []).filter((r) =>
       (!status || r.statut === status) &&
-      (!q || `${r.materiel?.nom ?? ''} ${r.utilisateur?.nom ?? ''}`.toLowerCase().includes(q)))
+      matchesSearch(`${r.materiel?.nom ?? ''} ${r.materiel?.reference ?? ''} ${r.utilisateur?.nom ?? ''} ${r.utilisateur?.email ?? ''} ${r.magasin?.nom ?? ''}`, search))
   }, [data, status, search])
 
   if (isLoading) return <Loader />

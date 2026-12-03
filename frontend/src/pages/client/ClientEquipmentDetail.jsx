@@ -16,6 +16,7 @@ export default function ClientEquipmentDetail() {
   const createReservation = useCreateReservation()
   const [dateDebut, setDateDebut] = useState('')
   const [dureeHeures, setDureeHeures] = useState('1')
+  const [formErrors, setFormErrors] = useState({})
 
   if (equipment.isLoading) return <Loader />
   if (equipment.isError) return <ErrorMessage message="Impossible de charger le matériel." />
@@ -27,12 +28,31 @@ export default function ClientEquipmentDetail() {
 
   function submitReservation(event) {
     event.preventDefault()
+    const nextErrors = {}
+    const start = new Date(dateDebut)
+    const duration = Number(dureeHeures)
+    const end = new Date(start.getTime() + duration * 60 * 60 * 1000)
+    if (!dateDebut || Number.isNaN(start.getTime())) {
+      nextErrors.dateDebut = 'Choisis une date et une heure de début valides.'
+    } else if (start.getTime() <= Date.now()) {
+      nextErrors.dateDebut = 'La réservation doit commencer dans le futur.'
+    }
+    if (!dureeHeures || !Number.isFinite(duration) || duration <= 0) {
+      nextErrors.dureeHeures = 'La durée doit être un nombre strictement supérieur à 0 heure.'
+    } else if (!Number.isInteger(duration * 2)) {
+      nextErrors.dureeHeures = 'Saisis la durée par pas de 0,5 heure.'
+    } else if (Number.isNaN(end.getTime())) {
+      nextErrors.dureeHeures = 'La durée saisie est trop longue.'
+    }
+    setFormErrors(nextErrors)
+    if (Object.keys(nextErrors).length) return
+
     createReservation.mutate({
       magasin: storeIdOf(item),
       materiel: idOf(item),
-      dateDebut: new Date(dateDebut).toISOString(),
-      dureeHeures: Number(dureeHeures),
-    })
+      dateDebut: start.toISOString(),
+      dureeHeures: duration,
+    }, { onSuccess: () => { setDateDebut(''); setFormErrors({}) } })
   }
 
   const reservationError = createReservation.error?.response?.data
@@ -56,12 +76,14 @@ export default function ClientEquipmentDetail() {
           <h2>Réserver ce matériel</h2>
           {createReservation.isSuccess && <p role="status">Réservation créée avec succès.</p>}
           {reservationErrorText && <ErrorMessage message={reservationErrorText} />}
-          <form onSubmit={submitReservation}>
+          <form onSubmit={submitReservation} noValidate>
             <div className="form-grid">
-              <Input label="Date et heure de début" type="datetime-local" required value={dateDebut}
-                onChange={(event) => setDateDebut(event.target.value)} />
-              <Input label="Durée (heures)" type="number" min="0.5" step="0.5" required
-                value={dureeHeures} onChange={(event) => setDureeHeures(event.target.value)} />
+              <Input label="Date et heure de début" name="dateDebut" type="datetime-local" required value={dateDebut}
+                error={formErrors.dateDebut}
+                onChange={(event) => { setDateDebut(event.target.value); setFormErrors({ ...formErrors, dateDebut: '' }) }} />
+              <Input label="Durée (heures)" name="dureeHeures" type="number" min="0.5" step="0.5" required
+                value={dureeHeures} error={formErrors.dureeHeures}
+                onChange={(event) => { setDureeHeures(event.target.value); setFormErrors({ ...formErrors, dureeHeures: '' }) }} />
             </div>
             <div className="form-actions">
               <Button type="submit" disabled={createReservation.isPending || !dateDebut}>
