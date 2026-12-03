@@ -139,20 +139,23 @@ npm run dev
 Autres commandes frontend :
 
 ```bash
-npm run lint         # ESLint
+npm run lint         # Oxlint
 npm run build        # build de production
 npm test             # tests Jest
 ```
 
 ## Tests
 
-Les tests d'intégration utilisent **Jest** et **React Testing Library**. Les appels API sont simulés (`jest.mock` sur le client Axios) : aucun serveur ni MongoDB n'est nécessaire.
+Les tests unitaires frontend utilisent **Jest**, **React Testing Library**, **jsdom** et **Babel**. Les composants et services simulent leurs hooks ou le client Axios avec `jest.mock` : aucun serveur ni MongoDB n'est nécessaire. Le module Axios de Vite est remplacé dans Jest pour ne pas charger `import.meta.env`.
 
 Scénarios couverts :
-- Rendu du catalogue, état de chargement et état d'erreur
-- Validation du formulaire de réservation et message en cas de conflit
-- Protection des routes et redirection selon le rôle
-- Remise / retour et changement de statut
+- Connexion réussie, identifiants refusés et email invalide
+- Recherche, filtres et pagination du catalogue
+- Création de réservation réussie, affichage des conflits et payload envoyé à l'API
+- Recherche, filtre par statut et annulation dans l'historique client
+- Protection des routes selon la connexion et le rôle, et gestion des réponses 401/403
+- Enregistrement des remises et des retours côté manager
+- Appels au service de réservation effectués via un client Axios simulé
 
 ```bash
 cd frontend
