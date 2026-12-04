@@ -176,12 +176,16 @@ MongoDB utilise l'image officielle et n'est pas publiée.
 ### Lancer l'ensemble avec Docker Compose
 
 ```bash
+cp .env.example .env
+# Remplacez JWT_SECRET par une valeur aléatoire longue dans .env
 docker compose up --build
 ```
 
-- Frontend : http://localhost:[PORT_FRONT]
-- API : http://localhost:[PORT_API]
+- Frontend : http://localhost:8080
+- API : http://localhost:3001
 - MongoDB : service interne `mongo`
+
+MongoDB est initialisée en replica set pour prendre en charge les transactions. La base du conteneur est neuve : après le démarrage, créez le premier compte administrateur en envoyant `nom`, `email` et `motDePasse` à `POST http://localhost:3001/api/installation`. Le mot de passe doit contenir au moins 8 caractères. La route `GET /api/installation/status` permet de vérifier si l'installation a déjà eu lieu.
 
 Arrêter et supprimer les conteneurs :
 

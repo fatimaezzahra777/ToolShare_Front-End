@@ -5,10 +5,12 @@ WORKDIR /app
 # Les dépendances sont installées avant la copie du code
 # pour profiter du cache Docker.
 COPY package*.json ./
-RUN npm ci
+RUN npm ci --omit=dev
 
 COPY . .
 
 EXPOSE 3000
 
-CMD ["npm", "run", "dev"]
+ENV NODE_ENV=production
+
+CMD ["npm", "start"]

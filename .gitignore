@@ -1,0 +1,15 @@
+.env
+.env.*
+!.env.example
+
+# Dependencies and generated files
+node_modules/
+**/node_modules/
+dist/
+coverage/
+npm-debug.log*
+
+# Local editor and operating-system files
+.DS_Store
+.idea/
+.vscode/
